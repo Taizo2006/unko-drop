@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unko Drop Button</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #f8f9fa;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #drop-btn {
+      position: relative;
+      z-index: 10;
+      padding: 16px 36px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: #6f4e37;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #4a3323, 0 10px 20px rgba(0, 0, 0, 0.15);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    #drop-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #4a3323, 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .unko {
+      position: fixed;
+      font-size: 2.5rem;
+      pointer-events: none;
+      z-index: 5;
+      transform-origin: center bottom;
+      animation: dropAndMelt 2.4s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    @keyframes dropAndMelt {
+      0% {
+        transform: translate(-50%, 0) scale(0.6);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      15% {
+        transform: translate(-50%, 20px) scale(1.05);
+        opacity: 1;
+      }
+      45% {
+        /* ぽつんと落下して着地 */
+        transform: translate(-50%, 140px) scale(1.15, 0.85);
+        opacity: 1;
+        filter: blur(0px);
+      }
+      70% {
+        /* じわっと横に広がりながら溶け始める */
+        transform: translate(-50%, 155px) scale(1.8, 0.35);
+        opacity: 0.75;
+        filter: blur(2px);
+      }
+      100% {
+        /* 完全に溶けてフェードアウト */
+        transform: translate(-50%, 165px) scale(2.6, 0.08);
+        opacity: 0;
+        filter: blur(8px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <button id="drop-btn">押す</button>
+  </div>
+
+  <script>
+    const btn = document.getElementById('drop-btn');
+
+    btn.addEventListener('click', () => {
+      const rect = btn.getBoundingClientRect();
+      const unko = document.createElement('div');
+      unko.classList.add('unko');
+      unko.textContent = '💩';
+
+      // ボタンの下部中央付近から少しだけランダムにずらして出現させる
+      const offsetX = (Math.random() - 0.5) * 30;
+      unko.style.left = `${rect.left + rect.width / 2 + offsetX}px`;
+      unko.style.top = `${rect.bottom - 10}px`;
+
+      document.body.appendChild(unko);
+
+      // アニメーション終了後にDOMから削除してメモリを圧迫しないようにする
+      unko.addEventListener('animationend', () => {
+        unko.remove();
+      });
+    });
+  </script>
+
+</body>
+</html>
